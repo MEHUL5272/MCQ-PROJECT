@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JAVACRIPAT EXAM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background:linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, .75)),url("i1.avif");
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+
+        h2 {
+            font-size: 3rem;
+            margin-bottom: 25px;
+            color: #00ffff;
+            text-shadow:0 0 10px #00ffff,0 0 20px #00ffff,0 0 40px #00ffff;
+        }
+
+        #timer {
+            margin-bottom: 20px;
+            font-size: 1rem;
+            color: #ffd700;
+            text-shadow: 0 0 15px #ffd700;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        #quiz {
+            width: 500px;
+            max-width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 255, .4);
+            border-radius: 15px;
+            box-shadow:0 0 20px rgba(0, 255, 255, .4), 0 0 40px rgba(0, 255, 255, .2);
+        }
+
+        #quiz h3 {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .option {
+            width: 100%;
+            margin: 5px 0;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(50deg, #4b00ff, #00bfff);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .option:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow:0 0 15px #00ffff, 0 0 25px #00ffff;
+        }
+
+        .correct {
+            background: linear-gradient(45deg, #00c853, #00ff95);
+            color: black;
+            box-shadow: 0 0 20px #00ff95;
+        }
+
+        .wrong {
+            background: linear-gradient(45deg, #ff1744, #ff5252);
+            color: white;
+            box-shadow: 0 0 20px #ff1744;
+        }
+        button {
+            margin: 10px 1px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            background: linear-gradient(45deg, #ff00ff, #8a2be2);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow:0 0 15px #ff00ff,0 0 25px #ff00ff;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>JAVASCRIPAT MCQ</h2>
+
+    <h3 id="timer">Time Left: 30</h3>
+
+    <div id="quiz"></div>
+
+    <br>
+    <button onclick="previousQuestion()">Previous</button>
+    <button onclick="nextQuestion()">Next</button>
+
+    <script>
+
+        var questions = [
+            {
+                q: " Who is devlop javascripat?",
+                options: ["Brendan Eich", "Bjarne Stroustrup", "Dennis Ritchie", "Sir Tim Berners-Lee"],
+                answer: 0
+            },
+            {
+                q: " Which year devlop JavaScript ?",
+                options: ["1979", "1998", "1995", "1980"],
+                answer: 2
+            },
+            {
+                q: " JavaScript kis tag ke andar likha jata hai ?",
+                options: ["html", "body", "javascript", "script"],
+                answer: 3
+            },
+            {
+                q: " Which of the following is correct about JavaScrip ?",
+                options: ["JavaScript is an Object-Based language", "JavaScript is Assembly-language", "JavaScript is an Object-Oriented language",
+                    "JavaScript is a High-level language"],
+                answer: 1
+            },
+            {
+                q: " In javascript what is not datatype from below option?",
+                options: ["let", "var", "int", "const"],
+                answer: 2
+            }
+        ];
+
+        var current = 0;
+        var score = 0;
+        var answers = [];
+        var time = 30;
+        var timer;
+
+        function loadQuestion() {
+            clearInterval(timer);
+            time = 30;
+            document.getElementById("timer").innerHTML = "Time Left: " + time;
+
+            timer = setInterval(() => {
+                time--;
+                document.getElementById("timer").innerHTML = "Time Left: " + time;
+
+                if (time <= 0) {
+                    clearInterval(timer);
+
+                    var btns =
+                        document.querySelectorAll(".option");
+
+                    btns.forEach(btn => {
+                        btn.disabled = true;
+                    });
+                }
+            }, 1000);
+
+            var q = questions[current];
+
+            var html = `<h3>${current + 1}. ${q.q}</h3>`;
+
+            q.options.forEach((opt, index) => {
+                html += `
+                <button class="option" onclick="checkAnswer(${index},this)">${opt}</button>`;
+            });
+
+            document.getElementById("quiz").innerHTML = html;
+        }
+
+        function checkAnswer(index, btn) {
+
+            var correct = questions[current].answer;
+
+            var buttons =
+                document.querySelectorAll(".option");
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (index == correct) {
+                btn.classList.add("correct");
+                if (answers[current] == undefined) {
+                    score++;
+                }
+            }
+            else {
+                btn.classList.add("wrong");
+                buttons[correct].classList.add("correct");
+            }
+
+            answers[current] = index;
+        }
+
+        function nextQuestion() {
+            if (current < questions.length - 1) {
+                current++;
+                loadQuestion();
+            }
+            else {
+                showScore();
+            }
+        }
+
+        function previousQuestion() {
+            if (current > 0) {
+                current--;
+                loadQuestion();
+            }
+        }
+
+        function showScore() {
+
+            clearInterval(timer);
+
+            document.body.innerHTML = `
+            <h1>Quiz Finished</h1>
+            <h2>Your Score: ${score} / ${questions.length}</h2>
+            `;
+        }
+        loadQuestion();
+    </script>
+</body>
+
+</html>
